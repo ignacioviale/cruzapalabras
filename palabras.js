@@ -20,7 +20,7 @@ window.CRUZAPALABRAS = {
     { palabra: "ESPIRALARTE", posicion: 1, consigna: "Tu lugar de refugio y conexión de todo 2026. ¡Donde te volviste fuerte, resiliente y desplegaste tu arte!" },
     { palabra: "SEXO",        posicion: 3, consigna: "Nuestro deporte favorito, «prioridad» de encuentros, donde la química se expresa sola." },
     { palabra: "SUSPICACIA",  posicion: 5, consigna: "Palabra secreta que usamos cuando Nacho mira mucho a alguien o algo." },
-    { palabra: "CAFÉ",        posicion: 1, consigna: "Nuevo vicio desbloqueado de Italia. «Buongiorno, vorrei un _____ e un croissant»." },
+    { palabra: "CAFFÈ",      posicion: 1, consigna: "Nuevo vicio desbloqueado de Italia. «Buongiorno, vorrei un _____ e un croissant»." },
     { palabra: "APEROL",      posicion: 5, consigna: "A las 6 de la tarde, era la hora del _____." },
   ],
 };
