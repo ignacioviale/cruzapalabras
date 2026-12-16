@@ -211,13 +211,27 @@ body {
   justify-content: center;
   overflow: auto;
 }
-.tablero { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; padding: 4px 0; margin: auto; }
-.fila { display: flex; gap: 5px; position: relative; border-radius: 8px; }
+.tablero { display: flex; flex-direction: column; align-items: flex-start; gap: var(--gap, 5px); padding: 4px 0; margin: auto; }
+.fila { display: flex; gap: var(--gap, 5px); position: relative; border-radius: 6px; }
+
+/* fila grande donde se escribe la palabra actual */
+.respuesta-zona { position: relative; width: 100%; flex: none; display: flex; justify-content: center; }
+.respuesta { display: flex; gap: 4px; justify-content: center; padding: 2px 0 6px; }
+.respuesta .celda { width: var(--celda-r, 40px); height: calc(var(--celda-r, 40px) * 1.15); font-size: calc(var(--celda-r, 40px) * .6); border-radius: 8px; }
+.respuesta .celda.letra { border-color: var(--cian); background: rgba(61, 224, 255, .1); border-width: 2px; }
+.respuesta .celda.clave { border-color: var(--oro); background: rgba(255, 201, 51, .22); border-width: 3px; }
+.respuesta .celda.escrita { background: var(--crema); color: var(--tinta); border-color: var(--crema); }
+.respuesta .celda.escrita.clave { background: var(--oro); border-color: var(--oro); }
+.respuesta .celda.ayuda { color: var(--verde); }
+.respuesta .celda.escrita.ayuda-ok { background: var(--verde); border-color: var(--verde); color: #fff; }
+.respuesta .celda.cursor { box-shadow: inset 0 -5px 0 var(--cian); animation: cursor 1s steps(2) infinite; }
+.respuesta.error { animation: temblar .45s; }
+body.fin .respuesta-zona { display: none; }
 .celda {
   width: var(--celda);
   height: var(--celda);
   flex: none;
-  border-radius: 7px;
+  border-radius: calc(var(--celda) * .18);
   display: grid;
   place-items: center;
   font-family: "Bungee", sans-serif;
@@ -280,6 +294,9 @@ body {
 /* input invisible que recibe el teclado del celular, ubicado sobre la fila activa */
 .input-respuesta {
   position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   opacity: 0;
   font-size: 16px; /* evita el zoom automático en iPhone */
   border: 0;

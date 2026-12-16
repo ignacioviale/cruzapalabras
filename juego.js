@@ -124,26 +124,31 @@
     });
   };
 
+  const raiz = document.documentElement.style;
+
   const medirCeldas = () => {
     if (!zona.clientWidth) return;
-    const gap = 5;
+    const gap = columnas > 12 ? 3 : 5;
+    raiz.setProperty("--gap", gap + "px");
     const porAncho = (zona.clientWidth - 4 - (columnas - 1) * gap) / columnas;
     const porAlto = (zona.clientHeight - 10 - (N - 1) * gap) / N;
-    const tam = Math.max(20, Math.floor(Math.min(52, porAncho, porAlto)));
-    document.documentElement.style.setProperty("--celda", tam + "px");
-    ubicarInput();
+    const tam = Math.max(12, Math.floor(Math.min(46, porAncho, porAlto)));
+    raiz.setProperty("--celda", tam + "px");
+    medirRespuesta();
+  };
+
+  // tamaño de los casilleros grandes según el largo de la palabra actual
+  const medirRespuesta = () => {
+    const p = palabras[estado.actual];
+    const ancho = $("respuesta-zona").clientWidth;
+    if (!p || !ancho) return;
+    const n = p.resp.length;
+    const tam = Math.floor(Math.min(50, (ancho - (n - 1) * 4) / n));
+    raiz.setProperty("--celda-r", tam + "px");
   };
 
   const ubicarInput = () => {
-    const f = filas[estado.actual];
-    if (!f || estado.terminado) { input.style.display = "none"; return; }
-    input.style.display = "";
-    const r = f.fila;
-    const primera = f.celdas[0];
-    input.style.left = r.offsetLeft + primera.offsetLeft + "px";
-    input.style.top = r.offsetTop + "px";
-    input.style.width = f.celdas[f.celdas.length - 1].offsetLeft + f.celdas[0].offsetWidth - primera.offsetLeft + "px";
-    input.style.height = r.offsetHeight + "px";
+    input.style.display = estado.terminado ? "none" : "";
   };
 
   const escrito = () => norm(input.value).slice(0, palabras[estado.actual]?.resp.length || 0);
@@ -178,6 +183,33 @@
         }
       });
     });
+    // fila grande de respuesta
+    const resp = $("respuesta");
+    const p = palabras[estado.actual];
+    if (p && !estado.terminado) {
+      const tipeo = escrito();
+      const ayudas = estado.ayudas[estado.actual] || [];
+      let html = "";
+      for (let i = 0; i < p.resp.length; i++) {
+        const cl = ["celda", "letra"];
+        let letra = "";
+        if (i === p.pos) cl.push("clave");
+        if (tipeo[i]) {
+          letra = tipeo[i];
+          cl.push("escrita");
+          if (ayudas.includes(i) && tipeo[i] === p.resp[i]) cl.push("ayuda-ok");
+        } else if (ayudas.includes(i)) {
+          letra = p.resp[i];
+          cl.push("ayuda");
+        }
+        if (enfocado && i === tipeo.length) cl.push("cursor");
+        html += `<div class="${cl.join(" ")}">${letra}</div>`;
+      }
+      resp.innerHTML = html;
+      medirRespuesta();
+    } else {
+      resp.innerHTML = "";
+    }
     // progreso
     $("progreso").innerHTML = palabras
       .map((_, k) => `<i class="${k < estado.actual ? "hecha" : k === estado.actual ? "actual" : ""}"></i>`)
@@ -209,10 +241,11 @@
   };
 
   const sacudir = () => {
-    const f = filas[estado.actual].fila;
-    f.classList.remove("error");
-    void f.offsetWidth;
-    f.classList.add("error");
+    [filas[estado.actual].fila, $("respuesta")].forEach((f) => {
+      f.classList.remove("error");
+      void f.offsetWidth;
+      f.classList.add("error");
+    });
   };
 
   // ---------- jugar ----------
