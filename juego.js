@@ -67,7 +67,7 @@
     if (Musica.sonando === "fanfarria") return; // ya pasa sola al loop final
     if (escena === "final" || (escena === "juego" && estado.terminado)) Musica.tocar("final");
     else if (escena === "juego") Musica.tocar("juego");
-    else Musica.parar();
+    else Musica.tocar("intro");
   };
   const tono = (frec, dur, cuando = 0, tipo = "square", vol = 0.08) => {
     if (!sonido || !audio) return;
@@ -445,22 +445,21 @@
     irAlJuego();
   });
 
-  const botonSonido = $("boton-sonido");
-  const pintarSonido = () => { botonSonido.textContent = sonido ? "🔊" : "🔇"; };
-  botonSonido.addEventListener("click", () => {
+  const botonesSonido = document.querySelectorAll(".boton-sonido");
+  const pintarSonido = () => botonesSonido.forEach((b) => { b.textContent = sonido ? "🔊" : "🔇"; });
+  botonesSonido.forEach((b) => b.addEventListener("click", () => {
     sonido = !sonido;
     localStorage.setItem(CLAVE_SONIDO, sonido ? "si" : "no");
     pintarSonido();
     iniciarAudio();
     if (sonido) sonidos.blip(2);
     musicaSegunEscena();
-  });
+  }));
   pintarSonido();
 
   // Los celulares sólo permiten sonido después de que la persona toca la pantalla:
-  // si vuelve con el juego empezado, la música arranca con el primer toque.
+  // la música (la intro, o la del juego si vuelve con la partida empezada) arranca con el primer toque.
   document.addEventListener("pointerdown", () => {
-    if (escena === "bienvenida") return;
     iniciarAudio();
     musicaSegunEscena();
   });

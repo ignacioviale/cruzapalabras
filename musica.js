@@ -1,6 +1,7 @@
 // ============================================================
 //  CRUZAPALABRAS — música de fondo original (sin archivos)
 //  Se genera en vivo con Web Audio.
+//   - "intro":     tranquila, para la pantalla de bienvenida
 //   - "juego":     loop estilo programa de TV de los 80
 //   - "fanfarria": entrada festiva con trompetas (una vez)
 //   - "final":     loop festivo con aire mexicano (vals ranchero)
@@ -90,6 +91,10 @@
       case "trompeta":notas.forEach((n, k) => osc("sawtooth", n, t, dur * 0.94, k ? 0.035 : 0.05, 2600, 0.035, 14)); break;
       case "guitarra":notas.forEach((n, k) => osc("triangle", n, t + k * 0.012, Math.min(dur, 0.18), 0.05, 4000, 0.004)); break;
       case "guitarron":notas.forEach((n) => osc("sawtooth", n, t, Math.min(dur, 0.32), 0.09, 520, 0.006)); break;
+      case "pad":     notas.forEach((n) => { osc("triangle", n, t, dur, 0.022, 1400, 0.6); osc("sawtooth", n + 12, t, dur, 0.006, 900, 0.8); }); break;
+      case "arpa":    notas.forEach((n) => osc("triangle", n, t, Math.max(dur, 0.5), 0.035, 3000, 0.005)); break;
+      case "campana": notas.forEach((n) => { osc("sine", n, t, dur, 0.06, 5000, 0.005); osc("sine", n + 12, t, dur * 0.5, 0.015, 5000, 0.005); }); break;
+      case "bajosuave": notas.forEach((n) => osc("sine", n, t, dur * 0.95, 0.11, 800, 0.05)); break;
       case "bombo": case "caja": case "platillo": golpe(t, ev.i); break;
     }
   };
@@ -126,6 +131,34 @@
       melodia[b].forEach(([s, n, d]) => ev.push({ s: base + s, i: "lead", n, d }));
     });
     return armar(112, 4, 128, ev);
+  })();
+
+  // --- "intro": tranquila, para la bienvenida. Pads suaves, arpegio y campanitas ---
+  const intro = (() => {
+    const ev = [];
+    const acordes = [
+      [48, [60, 64, 67, 71]], // Cmaj7
+      [45, [57, 60, 64, 67]], // Am7
+      [41, [53, 57, 60, 64]], // Fmaj7
+      [43, [55, 59, 62, 69]], // Gadd9
+    ];
+    const arpegio = [0, 1, 2, 3, 2, 1, 2, 3];
+    const campana = [
+      null, null, null, null,
+      [[0, 79, 8], [8, 76, 8]],
+      [[0, 72, 8], [8, 76, 8]],
+      [[0, 77, 6], [6, 76, 2], [8, 72, 8]],
+      [[0, 74, 12], [12, 71, 4]],
+    ];
+    for (let b = 0; b < 8; b++) {
+      const base = b * 16;
+      const [raiz, tonos] = acordes[b % 4];
+      ev.push({ s: base, i: "pad", n: tonos, d: 16 });
+      ev.push({ s: base, i: "bajosuave", n: raiz, d: 8 }, { s: base + 8, i: "bajosuave", n: raiz, d: 8 });
+      arpegio.forEach((k, j) => ev.push({ s: base + j * 2, i: "arpa", n: tonos[k] + 12, d: 2 }));
+      (campana[b] || []).forEach(([s, n, d]) => ev.push({ s: base + s, i: "campana", n, d }));
+    }
+    return armar(84, 4, 128, ev);
   })();
 
   // --- "fanfarria": entrada de trompetas (una vez) ---
@@ -173,7 +206,7 @@
     return armar(168, 2, 48, ev);
   })();
 
-  const CANCIONES = { juego, fanfarria, final };
+  const CANCIONES = { intro, juego, fanfarria, final };
 
   // ---------- secuenciador ----------
   const tick = () => {
