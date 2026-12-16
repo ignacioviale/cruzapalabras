@@ -21,6 +21,6 @@ window.CRUZAPALABRAS = {
     { palabra: "SEXO",        posicion: 3, consigna: "Nuestro deporte favorito, «prioridad» de encuentros, donde la química se expresa sola." },
     { palabra: "SUSPICACIA",  posicion: 5, consigna: "Palabra secreta que usamos cuando Nacho mira mucho a alguien o algo." },
     { palabra: "CAFÉ",        posicion: 1, consigna: "Nuevo vicio desbloqueado de Italia. «Buongiorno, vorrei un _____ e un croissant»." },
-    { palabra: "CAPITANO",    posicion: 8, consigna: "Si el capi fuese italiano, sería il _____." },
+    { palabra: "APEROL",      posicion: 5, consigna: "A las 6 de la tarde, era la hora del _____." },
   ],
 };

@@ -132,23 +132,22 @@
     raiz.setProperty("--gap", gap + "px");
     const porAncho = (zona.clientWidth - 4 - (columnas - 1) * gap) / columnas;
     const porAlto = (zona.clientHeight - 10 - (N - 1) * gap) / N;
-    const tam = Math.max(12, Math.floor(Math.min(46, porAncho, porAlto)));
+    const tam = Math.max(16, Math.floor(Math.min(48, porAncho, porAlto)));
     raiz.setProperty("--celda", tam + "px");
-    medirRespuesta();
+    ubicarInput();
   };
 
-  // tamaño de los casilleros grandes según el largo de la palabra actual
-  const medirRespuesta = () => {
-    const p = palabras[estado.actual];
-    const ancho = $("respuesta-zona").clientWidth;
-    if (!p || !ancho) return;
-    const n = p.resp.length;
-    const tam = Math.floor(Math.min(50, (ancho - (n - 1) * 4) / n));
-    raiz.setProperty("--celda-r", tam + "px");
-  };
-
+  // el campo invisible que recibe el teclado se ubica sobre la fila activa
   const ubicarInput = () => {
-    input.style.display = estado.terminado ? "none" : "";
+    const f = filas[estado.actual];
+    if (!f || estado.terminado) { input.style.display = "none"; return; }
+    input.style.display = "";
+    const primera = f.celdas[0];
+    const ultima = f.celdas[f.celdas.length - 1];
+    input.style.left = f.fila.offsetLeft + primera.offsetLeft + "px";
+    input.style.top = f.fila.offsetTop + "px";
+    input.style.width = ultima.offsetLeft + ultima.offsetWidth - primera.offsetLeft + "px";
+    input.style.height = f.fila.offsetHeight + "px";
   };
 
   const escrito = () => norm(input.value).slice(0, palabras[estado.actual]?.resp.length || 0);
@@ -183,33 +182,6 @@
         }
       });
     });
-    // fila grande de respuesta
-    const resp = $("respuesta");
-    const p = palabras[estado.actual];
-    if (p && !estado.terminado) {
-      const tipeo = escrito();
-      const ayudas = estado.ayudas[estado.actual] || [];
-      let html = "";
-      for (let i = 0; i < p.resp.length; i++) {
-        const cl = ["celda", "letra"];
-        let letra = "";
-        if (i === p.pos) cl.push("clave");
-        if (tipeo[i]) {
-          letra = tipeo[i];
-          cl.push("escrita");
-          if (ayudas.includes(i) && tipeo[i] === p.resp[i]) cl.push("ayuda-ok");
-        } else if (ayudas.includes(i)) {
-          letra = p.resp[i];
-          cl.push("ayuda");
-        }
-        if (enfocado && i === tipeo.length) cl.push("cursor");
-        html += `<div class="${cl.join(" ")}">${letra}</div>`;
-      }
-      resp.innerHTML = html;
-      medirRespuesta();
-    } else {
-      resp.innerHTML = "";
-    }
     // progreso
     $("progreso").innerHTML = palabras
       .map((_, k) => `<i class="${k < estado.actual ? "hecha" : k === estado.actual ? "actual" : ""}"></i>`)
@@ -241,11 +213,10 @@
   };
 
   const sacudir = () => {
-    [filas[estado.actual].fila, $("respuesta")].forEach((f) => {
-      f.classList.remove("error");
-      void f.offsetWidth;
-      f.classList.add("error");
-    });
+    const f = filas[estado.actual].fila;
+    f.classList.remove("error");
+    void f.offsetWidth;
+    f.classList.add("error");
   };
 
   // ---------- jugar ----------
