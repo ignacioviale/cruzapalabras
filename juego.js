@@ -54,8 +54,20 @@
   const iniciarAudio = () => {
     if (!audio) {
       try { audio = new (window.AudioContext || window.webkitAudioContext)(); } catch { audio = null; }
+      if (audio && window.Musica) Musica.iniciar(audio);
     }
-    if (audio && audio.state === "suspended") audio.resume();
+    if (audio && audio.state === "suspended" && !document.hidden) audio.resume();
+  };
+
+  // ---------- música de fondo según la pantalla ----------
+  let escena = "bienvenida";
+  const musicaSegunEscena = () => {
+    if (!window.Musica) return;
+    if (!sonido || !audio) { Musica.parar(); return; }
+    if (Musica.sonando === "fanfarria") return; // ya pasa sola al loop final
+    if (escena === "final" || (escena === "juego" && estado.terminado)) Musica.tocar("final");
+    else if (escena === "juego") Musica.tocar("juego");
+    else Musica.parar();
   };
   const tono = (frec, dur, cuando = 0, tipo = "square", vol = 0.08) => {
     if (!sonido || !audio) return;
@@ -75,9 +87,6 @@
     mal: () => { tono(150, 0.35, 0, "sawtooth", 0.07); tono(110, 0.45, 0.12, "sawtooth", 0.07); },
     pista: () => { tono(880, 0.12, 0, "triangle", 0.12); tono(1175, 0.2, 0.1, "triangle", 0.12); },
     blip: (k) => tono(520 + k * 90, 0.22, 0, "square", 0.07),
-    fanfarria: () =>
-      [[392, 0], [523, 0.15], [659, 0.3], [784, 0.45], [659, 0.65], [784, 0.8], [1047, 1.0]].forEach(([f, t], i, a) =>
-        tono(f, i === a.length - 1 ? 0.9 : 0.2, t, "square", 0.09)),
   };
   const vibrar = (p) => { try { navigator.vibrate && navigator.vibrate(p); } catch {} };
 
@@ -295,6 +304,7 @@
 
   // ---------- final ----------
   const secuenciaFinal = () => {
+    if (window.Musica) Musica.parar(0.8);
     filas.forEach(({ celdas }, k) => {
       setTimeout(() => {
         celdas[palabras[k].pos].classList.add("brilla");
@@ -304,7 +314,7 @@
     });
     setTimeout(() => {
       mostrarFinal();
-      sonidos.fanfarria();
+      if (sonido && audio && window.Musica) Musica.tocar("fanfarria", "final");
       vibrar([100, 60, 100, 60, 300]);
     }, 700 + N * 420 + 700);
   };
@@ -317,6 +327,7 @@
       .join("");
     $("final-mensaje").textContent = cfg.mensajeFinal;
     mostrar("pantalla-final");
+    escena = "final";
     confeti();
   };
 
@@ -369,6 +380,8 @@
     $("nombre-jugadora").textContent = estado.nombre;
     document.body.classList.toggle("fin", estado.terminado);
     mostrar("pantalla-juego");
+    escena = "juego";
+    musicaSegunEscena();
     ponerConsigna(false);
     pintar();
     requestAnimationFrame(() => { medirCeldas(); ubicarInput(); });
@@ -440,8 +453,24 @@
     pintarSonido();
     iniciarAudio();
     if (sonido) sonidos.blip(2);
+    musicaSegunEscena();
   });
   pintarSonido();
+
+  // Los celulares sólo permiten sonido después de que la persona toca la pantalla:
+  // si vuelve con el juego empezado, la música arranca con el primer toque.
+  document.addEventListener("pointerdown", () => {
+    if (escena === "bienvenida") return;
+    iniciarAudio();
+    musicaSegunEscena();
+  });
+
+  // Pausar todo el audio si sale del navegador o bloquea el celular
+  document.addEventListener("visibilitychange", () => {
+    if (!audio) return;
+    if (document.hidden) audio.suspend();
+    else audio.resume();
+  });
 
   if (window.visualViewport) {
     visualViewport.addEventListener("resize", ajustarPantalla);
